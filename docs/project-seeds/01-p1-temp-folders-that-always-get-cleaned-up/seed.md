@@ -38,7 +38,7 @@ Give this package one set of temp-folder helpers for Node:
 
 - Unless the caller chooses a place, every folder is made inside one parent folder, `axolync-dev-tools`, in the operating system's temp folder.
 - A caller can choose another place with `within`. A build script needs that when it renames the finished folder into place, because renaming only works on the same drive.
-- A folder's name is its label, a fixed marker, its creation time and a random part, in that order. The label is the nearest `package.json` name unless the caller gives one.
+- A folder's name is its label, a fixed marker, its creation time and a random part, in that order. Unless the caller gives a label, it is the name in the nearest `package.json`, or `temp` inside a test's folder.
 - Paths are absolute. In the operating system's temp folder, links and short Windows names are resolved.
 
 ### One folder per test
