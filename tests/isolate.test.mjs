@@ -1,7 +1,7 @@
 import test, { mock } from 'node:test';
 import assert from 'node:assert/strict';
 import fs, { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { assertIsolated, isolateEachTest } from 'axolync-dev-tools/isolate';
 
 const VARIABLE = 'AXOLYNC_TEST_OUTPUT_DIR';
@@ -23,7 +23,7 @@ test('a nested test gets its own folder, then its outer test gets its own back',
   const outer = process.env[VARIABLE];
   runner.start();
   const inner = process.env[VARIABLE];
-  assert.notEqual(inner, outer);
+  assert.equal(dirname(inner), outer);
   runner.end();
   assert.equal(process.env[VARIABLE], outer);
   assert.ok(existsSync(outer) && !existsSync(inner));

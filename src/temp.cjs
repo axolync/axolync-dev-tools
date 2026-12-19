@@ -1,13 +1,7 @@
 'use strict';
 
-const fs = require('node:fs');
 const path = require('node:path');
-const { defaultPlace, deleteLater, deleteNow, makeFolder, makeFolderIn } = require('./lib/folders.cjs');
-
-function currentTestFolder() {
-  const folder = process.env.AXOLYNC_TEST_OUTPUT_DIR;
-  return folder && fs.existsSync(folder) ? folder : '';
-}
+const { defaultPlace, deleteLater, deleteNow, makeFolderIn, makeFolderInTest } = require('./lib/folders.cjs');
 
 /**
  * Make a new, empty folder and return its path.
@@ -16,9 +10,8 @@ function currentTestFolder() {
  * with `within`, it is deleted when the test file or the process ends.
  */
 function makeTempDir({ label, within } = {}) {
-  const testFolder = within ? '' : currentTestFolder();
-  // The folder of the test already names the project, and a short name keeps paths on Windows short.
-  if (testFolder) return makeFolder(testFolder, label || 'temp');
+  const insideTest = within ? undefined : makeFolderInTest(label);
+  if (insideTest) return insideTest;
   const folder = makeFolderIn(within ? path.resolve(within) : defaultPlace(), label);
   deleteLater(folder);
   return folder;

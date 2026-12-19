@@ -37,6 +37,7 @@
 ## Isolation
 
 - `isolateEachTest({ beforeEach, afterEach, afterAll }, { prepare, label })` keeps a stack, with the folder and the old values of the variables it set. Each test pushes one entry and pops it, so nested tests restore their outer test's values.
+- A test that runs inside another test gets its folder inside that test's folder. This includes a run that the outer test starts as a program of its own. When that run is killed, its folder still goes with the outer test.
 - `afterAll` is optional. `node:test` passes its `after`, Jest its `afterAll`.
 - `prepare` is called after the folder exists and the variable is set. It runs synchronously. The variables it returns are restored like the main one.
 - The variables are restored before the folder is deleted, so a failed deletion can't leak into the next test.

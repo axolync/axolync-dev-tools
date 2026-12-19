@@ -142,3 +142,25 @@ test('every test has its own temp folder', assertIsolated);`);
   assert.notEqual(without.status, 0);
   assert.match(without.stdout, /This test has no temp folder of its own/u);
 });
+
+test('an inner run that is killed leaves nothing after its outer test', () => {
+  const systemTemp = makeTempDir({ label: 'system-temp' });
+  const project = makeTempDir({ label: 'project' });
+  mkdirSync(join(project, 'node_modules'));
+  symlinkSync(repoRoot, join(project, 'node_modules', 'axolync-dev-tools'), 'junction');
+  writeFileSync(join(project, 'package.json'), '{"name":"project","type":"module"}');
+  writeFileSync(join(project, 'inner.mjs'), `import test from 'node:test';
+test('killed', () => { process.kill(process.pid, 'SIGKILL'); });`);
+  writeFileSync(join(project, 'outer.test.mjs'), `import test from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { readdirSync } from 'node:fs';
+test('outer', () => {
+  spawnSync(process.execPath, ['--import', 'axolync-dev-tools/isolate/node-test', 'inner.mjs'], { env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
+  if (readdirSync(process.env.AXOLYNC_TEST_OUTPUT_DIR).length !== 1) throw new Error('the inner run must leave its folder here');
+});`);
+  const run = spawnSync(process.execPath, ['--test', '--import', 'axolync-dev-tools/isolate/node-test'], {
+    cwd: project, encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined, ...systemTempIs(systemTemp), AXOLYNC_TEST_OUTPUT_DIR: undefined },
+  });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.deepEqual(readdirSync(join(systemTemp, 'axolync-dev-tools')), []);
+});

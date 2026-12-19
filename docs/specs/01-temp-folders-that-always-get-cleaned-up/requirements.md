@@ -2,7 +2,7 @@
 
 Source: [seed 01](../../project-seeds/01-p1-temp-folders-that-always-get-cleaned-up/seed.md).
 
-1. **A folder per test.** Before each test, an empty folder is made and its path put in `AXOLYNC_TEST_OUTPUT_DIR`. After the test, pass or fail, the folder is deleted and the variable gets its old value back. Nested tests each get their own.
+1. **A folder per test.** Before each test, an empty folder is made and its path put in `AXOLYNC_TEST_OUTPUT_DIR`. After the test, pass or fail, the folder is deleted and the variable gets its old value back. Nested tests each get their own, inside the folder of their outer test.
 2. **Ready-made for two runners,** `node --test` and Jest. Vitest, and projects with their own setup, use `isolateEachTest()` with their runner's hooks. `prepare(folder)` can add to the folder and set more variables for the test.
 3. **A check that it is on.** `assertIsolated()` fails with a clear message when the running test has no folder.
 4. **More folders.** `makeTempDir()` returns a new, empty folder. It is made inside the current test's folder when there is one, and is otherwise deleted at the end of the test file or the process.

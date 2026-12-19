@@ -7,6 +7,7 @@ const path = require('node:path');
 const DAY_IN_SECONDS = 24 * 60 * 60;
 const LEFTOVER = /\.tmp-([0-9a-z]{6,7})-[A-Za-z0-9]{6}$/u;
 const MAX_LABEL_LENGTH = 40;
+const TEST_FOLDER_VARIABLE = 'AXOLYNC_TEST_OUTPUT_DIR';
 
 // One record per process, shared by every copy of this module that the process loads.
 const shared = (globalThis[Symbol.for('axolync-dev-tools.folders')] ??= {
@@ -78,6 +79,14 @@ function makeFolderIn(place, label) {
   return makeFolder(place, label);
 }
 
+/** Make a folder inside the folder of the running test. Returns nothing when there is no such test. */
+function makeFolderInTest(label) {
+  const testFolder = process.env[TEST_FOLDER_VARIABLE];
+  if (!testFolder || !fs.existsSync(testFolder)) return undefined;
+  // The folder of the test already names the project, and a short name keeps paths on Windows short.
+  return makeFolder(testFolder, label || 'temp');
+}
+
 function deleteFoldersMadeOutsideTests() {
   const failures = [];
   for (const folder of shared.outsideTests) {
@@ -106,4 +115,6 @@ function deleteNow(folder) {
   deleteFolder(folder);
 }
 
-module.exports = { defaultPlace, deleteFolder, deleteFoldersMadeOutsideTests, deleteLater, deleteNow, makeFolder, makeFolderIn };
+module.exports = {
+  TEST_FOLDER_VARIABLE, defaultPlace, deleteFolder, deleteFoldersMadeOutsideTests, deleteLater, deleteNow, makeFolderIn, makeFolderInTest,
+};

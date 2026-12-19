@@ -29,7 +29,7 @@ There are no releases. Every project runs what is on `master`.
 
 ## A temp folder for every test
 
-Each test gets an empty folder of its own. Its path is in the environment variable `AXOLYNC_TEST_OUTPUT_DIR`, and it is deleted when the test ends, pass or fail.
+Each test gets an empty folder of its own. Its path is in the environment variable `AXOLYNC_TEST_OUTPUT_DIR`, and it is deleted when the test ends, pass or fail. When a test runs other tests, their folders go inside its own.
 
 | Runner | What to add |
 | --- | --- |

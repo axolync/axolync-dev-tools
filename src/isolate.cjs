@@ -1,9 +1,9 @@
 'use strict';
 
 const fs = require('node:fs');
-const { defaultPlace, deleteFolder, deleteFoldersMadeOutsideTests, makeFolderIn } = require('./lib/folders.cjs');
-
-const VARIABLE = 'AXOLYNC_TEST_OUTPUT_DIR';
+const {
+  TEST_FOLDER_VARIABLE: VARIABLE, defaultPlace, deleteFolder, deleteFoldersMadeOutsideTests, makeFolderIn, makeFolderInTest,
+} = require('./lib/folders.cjs');
 
 function setVariable(name, value) {
   if (value === undefined) delete process.env[name];
@@ -22,7 +22,9 @@ function isolateEachTest({ beforeEach, afterEach, afterAll }, { prepare, label }
   const running = [];
 
   beforeEach(() => {
-    const folder = makeFolderIn(defaultPlace(), label);
+    // A test that runs inside another test, also in a process of its own, gets its folder in there.
+    // So it is gone with the outer test, even when the inner run is killed.
+    const folder = makeFolderInTest(label) ?? makeFolderIn(defaultPlace(), label);
     const before = new Map();
     running.push({ folder, before });
     const set = (variables) => {
