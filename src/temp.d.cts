@@ -1,5 +1,5 @@
 export interface TempDirOptions {
-  /** The start of the folder's name. Defaults to the name in the nearest package.json. */
+  /** The start of the folder's name. Defaults to the name in the nearest package.json, and to `temp` during a test. */
   label?: string;
   /** Make the folder in this place instead of the operating system's temp folder. */
   within?: string;

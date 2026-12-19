@@ -17,6 +17,7 @@
 ## Names and places
 
 - **A name** is `<label>.tmp-<time>-<random>`.
+  - Inside a test's folder the default label is `temp`, to keep paths on Windows short.
   - The label is cut to 40 characters, with anything but letters, digits, `.`, `_` and `-` replaced.
   - The time is in seconds, in base 36, which keeps paths short on Windows.
   - `fs.mkdtempSync` adds the six random characters.

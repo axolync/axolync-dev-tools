@@ -17,7 +17,8 @@ function currentTestFolder() {
  */
 function makeTempDir({ label, within } = {}) {
   const testFolder = within ? '' : currentTestFolder();
-  if (testFolder) return makeFolder(testFolder, label);
+  // The folder of the test already names the project, and a short name keeps paths on Windows short.
+  if (testFolder) return makeFolder(testFolder, label || 'temp');
   const folder = makeFolderIn(within ? path.resolve(within) : defaultPlace(), label);
   deleteLater(folder);
   return folder;

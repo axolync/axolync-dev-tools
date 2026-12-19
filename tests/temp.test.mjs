@@ -57,6 +57,7 @@ test('during a test, a folder goes inside the folder of that test', () => {
   mkdirSync(testFolder);
   const run = runNode(`${useTemp} console.log(makeTempDir());`, { systemTemp, env: { AXOLYNC_TEST_OUTPUT_DIR: testFolder } });
   assert.equal(dirname(run.stdout), testFolder);
+  assert.match(basename(run.stdout), /^temp\.tmp-/u);
   assert.deepEqual(left(), []);
 });
 

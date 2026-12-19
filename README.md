@@ -82,7 +82,7 @@ const size = withTempDir((folder) => build(folder));
 - **`makeTempDir()`** returns the path of a new, empty folder. During a test, it is deleted with the test's own folder. Anywhere else, it is deleted when the test file or the process ends.
 - **`withTempDir(work)`** deletes its folder as soon as `work` is done, also when it fails. `work` can be async.
 - **Options for both:**
-  - `label` starts the folder's name. The default is the name in the nearest `package.json`.
+  - `label` starts the folder's name. The default is the name in the nearest `package.json`, and `temp` during a test.
   - `within` chooses the place, for example to rename the finished folder into place on the same drive.
 
 Folders go in `axolync-dev-tools` inside the operating system's temp folder. When a run is killed, its folders stay behind. The next run that makes a folder in the same place deletes those that are more than 24 hours old.
