@@ -16,9 +16,11 @@ Give this package one set of temp-folder helpers for Node:
 
 - **Why not only Node's own functions:** `fs.mkdtemp` makes a folder, but deleting it is left to each caller. Node 24's `fs.mkdtempDisposable` can delete it at the end of a block, but this package supports Node 22, and neither function helps after a killed run.
 - **Who uses it:** projects that run their tests with `node --test`, Vitest or Jest, and Node build scripts.
-- **How it is installed:** as a dev dependency, straight from this public GitHub repo, pinned to a version tag. No account or token is needed.
-  - npm 12 blocks GitHub dependencies unless the project's `.npmrc` has an `allow-git` line.
-  - Tested on 2026-12-19: `allow-git=all` works on npm 10, 11 and 12. The stricter `allow-git=root` works too, except on npm 11.10.0.
+- **How a project gets it:** from a checkout of this repo beside the project.
+  - The project lists it as the dev dependency `file:../axolync-dev-tools`, which npm turns into a link to that folder.
+  - One `preinstall` line in the project clones this repo's `master` there when the folder is missing. So a CI machine gets the latest `master`, and a developer who has the folder uses their own copy, on whatever branch it is.
+  - Because this repo is public, none of it needs an account or a token.
+  - Tested on 2026-12-19 with npm 10, 11 and 12: `npm ci` links the folder, never changes what is in it, and still passes after this repo's `package.json` changed.
 
 ## Technical Constraints
 
@@ -81,10 +83,9 @@ Give this package one set of temp-folder helpers for Node:
 - **No runtime dependencies,** and Node 22 or newer.
 - **One implementation,** written as CommonJS, because Jest can't load ES modules with `require`. Both `import` and `require` reach it. Only the Vitest entry is an ES module, as Vitest requires.
 - **TypeScript declarations** for every import above.
-- **Only `src/`, the README and `package.json` are installed** in a project that uses the package.
+- **There are no releases.** Every project runs what is on `master`, so a change must not break projects that already use an entry.
 - **This repo's own tests** run with `axolync-dev-tools/isolate/node-test`.
 - **CI runs the tests on Windows, macOS and Linux,** because deleting files differs between them.
-- **The release is the git tag `v0.1.0`,** with the same version in `package.json`.
 
 ## Acceptance Criteria
 
@@ -100,9 +101,12 @@ Give this package one set of temp-folder helpers for Node:
 - **A killed run's folder** is deleted by a later run in the same place once it is more than 24 hours old. A newer one, and anything without the marker in its name, is left alone.
 - **A link** inside a folder is removed while its target stays, on all three systems.
 - **`findDirectTempUse()`** reports the calls with their file and line, and nothing from comments.
-- **Installing from GitHub:** on npm 10, 11 and 12, a clean project with no GitHub login and the `allow-git` line installs the tag. There, `temp`, `isolate` and `check` load with both `import` and `require`, and the three runner entries load inside their runners.
+- **Getting the package:** on npm 10, 11 and 12, with no GitHub login, a clean project with the two documented `package.json` lines installs it:
+  - with a checkout beside it, the project uses that checkout;
+  - without one, it gets a fresh clone of `master`;
+  - `temp`, `isolate` and `check` load with both `import` and `require`, and the three runner entries load inside their runners.
 - **CI passes** on Windows, macOS and Linux.
-- **The README** shows how to install the package, the `allow-git` line included, and how to use each entry. It names the limit on tests that run at the same time.
+- **The README** shows the two `package.json` lines and how to use each entry. It names the limit on tests that run at the same time.
 
 ## Open Questions
 
