@@ -6,7 +6,10 @@
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
-    "./temp": "./src/temp.cjs"
+    "./temp": "./src/temp.cjs",
+    "./isolate": "./src/isolate.cjs",
+    "./isolate/node-test": "./src/isolate/node-test.cjs",
+    "./isolate/jest": "./src/isolate/jest.cjs"
   },
   "repository": {
     "type": "git",
@@ -16,7 +19,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test",
-    "test:github-safe": "node --test"
+    "test": "node --test --import axolync-dev-tools/isolate/node-test",
+    "test:github-safe": "node --test --import axolync-dev-tools/isolate/node-test"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "vitest": "^5.1.2"
   }
 }
