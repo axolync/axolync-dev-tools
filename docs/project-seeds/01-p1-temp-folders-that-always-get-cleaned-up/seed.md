@@ -44,7 +44,7 @@ Give this package one set of temp-folder helpers for Node:
 ### One folder per test
 
 - Before each test, the helper makes an empty folder and puts its path in the environment variable `AXOLYNC_TEST_OUTPUT_DIR`.
-- After the test, pass or fail, it deletes the folder and puts the variable back to what it was. Nested tests therefore work: each gets its own folder, then the outer test gets its own back.
+- After the test, pass or fail, it deletes the folder and puts the variable back to what it was. Nested tests therefore work: each gets its own folder inside the outer test's, then the outer test gets its own back.
 - If the folder can't be deleted, the test fails and the error names the folder.
 - `isolateEachTest({ beforeEach, afterEach }, { prepare })` does the same with the hooks it is given.
   - `prepare(folder)` may create things in the folder, and may return more environment variables to set for that test. They are put back afterwards too.
