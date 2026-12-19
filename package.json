@@ -5,6 +5,9 @@
   "description": "Shared helpers for testing, CI and building Axolync projects",
   "license": "UNLICENSED",
   "type": "module",
+  "exports": {
+    "./temp": "./src/temp.cjs"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/axolync/axolync-dev-tools.git"
