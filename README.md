@@ -6,10 +6,26 @@ Shared helpers for testing, CI and building Axolync projects.
 - **Development only.** Install it as a dev dependency. It never ships in an app.
 - **No runtime dependencies.** It needs Node 22 or newer, and nothing else.
 
-## Status
+## Getting it
 
-There are no tools here yet. The first one is planned in
-[docs/project-seeds](docs/project-seeds/01-p1-temp-folders-that-always-get-cleaned-up/seed.md).
+A project uses the checkout of this repo that sits beside it. Add these two lines to its `package.json`:
+
+```json
+{
+  "scripts": {
+    "preinstall": "node -e \"require('fs').existsSync('../axolync-dev-tools')||require('child_process').execSync('git clone -q --depth 1 https://github.com/axolync/axolync-dev-tools ../axolync-dev-tools',{stdio:'inherit'})\""
+  },
+  "devDependencies": {
+    "axolync-dev-tools": "file:../axolync-dev-tools"
+  }
+}
+```
+
+- **With a checkout beside the project,** npm links to it, on whatever branch it is. Your changes work right away.
+- **Without one,** as on a CI machine, the `preinstall` line clones the latest `master` there first.
+- If the project's `package.json` is in a subfolder, use `../../axolync-dev-tools` in all three places.
+
+There are no releases. Every project runs what is on `master`.
 
 ## Working on it
 
