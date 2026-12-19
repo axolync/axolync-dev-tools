@@ -57,7 +57,7 @@ Give this package one set of temp-folder helpers for Node:
 ### Asking for a folder
 
 - `makeTempDir({ label, within })` returns the path of a new, empty folder.
-  - Without `within`, while `AXOLYNC_TEST_OUTPUT_DIR` names an existing folder, the new one is made inside it and disappears with it. This also covers programs that a test starts.
+  - Without `within`, while `AXOLYNC_TEST_OUTPUT_DIR` names an existing folder, the new one is made inside it and disappears with it. This also covers programs that a test starts. In Jest, the test has to pass `env: process.env` to them, because Jest gives tests a copy of the environment.
   - Otherwise it is deleted when the process exits, including after an uncaught error.
   - A folder that the caller has moved away by then is gone from its old path, so there is nothing to delete, and that is not an error.
 - `withTempDir(work, { label, within })` makes a folder, passes its path to `work`, and deletes it when `work` is done, also when it throws.
