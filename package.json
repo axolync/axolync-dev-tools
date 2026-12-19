@@ -9,7 +9,8 @@
     "./temp": "./src/temp.cjs",
     "./isolate": "./src/isolate.cjs",
     "./isolate/node-test": "./src/isolate/node-test.cjs",
-    "./isolate/jest": "./src/isolate/jest.cjs"
+    "./isolate/jest": "./src/isolate/jest.cjs",
+    "./check": "./src/check.cjs"
   },
   "repository": {
     "type": "git",
