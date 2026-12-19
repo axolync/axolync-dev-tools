@@ -97,7 +97,7 @@ Give this package one set of temp-folder helpers for Node:
 - **A killed run's folder** is deleted by a later run once it is more than 24 hours old. A newer one, and anything else in the operating system's temp folder, is left alone.
 - **A link** inside a folder is removed while its target stays, on all three systems.
 - **`findDirectTempUse()`** reports the calls with their file and line, and nothing from comments.
-- **Installing from GitHub:** on npm 10, 11 and 12, a clean project with no GitHub login and the `allow-git` line installs the tag. It can then import every entry above, and require every one except Vitest's.
+- **Installing from GitHub:** on npm 10, 11 and 12, a clean project with no GitHub login and the `allow-git` line installs the tag. There, `temp`, `isolate` and `check` load with both `import` and `require`, and the three runner entries load inside their runners.
 - **CI passes** on Windows, macOS and Linux.
 - **The README** shows how to install the package, the `allow-git` line included, and how to use each entry. It names the limit on tests that run at the same time.
 
