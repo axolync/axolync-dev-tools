@@ -22,6 +22,8 @@ for (const entry of ['temp', 'isolate', 'check']) {
   const imported = await import(name);
   if (exported.some((key) => imported[key] !== require(name)[key])) throw new Error('import differs: ' + name);
 }
+// Some tools read the package.json of every dependency.
+if (require('axolync-dev-tools/package.json').name !== 'axolync-dev-tools') throw new Error('package.json');
 `;
 const ISOLATED_TEST = `import test from 'node:test';
 import { assertIsolated } from 'axolync-dev-tools/isolate';

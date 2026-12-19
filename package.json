@@ -25,7 +25,8 @@
     "./check": {
       "types": "./src/check.d.cts",
       "default": "./src/check.cjs"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "repository": {
     "type": "git",
