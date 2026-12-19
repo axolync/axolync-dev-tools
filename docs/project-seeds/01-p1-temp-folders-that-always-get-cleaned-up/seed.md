@@ -35,8 +35,9 @@ Give this package one set of temp-folder helpers for Node:
 
 ### Where folders go
 
-- Every folder is made inside one parent folder, `axolync-dev-tools`, in the operating system's temp folder.
-- A folder's name is its label, its creation time and a random part. The label is the nearest `package.json` name unless the caller gives one.
+- Unless the caller chooses a place, every folder is made inside one parent folder, `axolync-dev-tools`, in the operating system's temp folder.
+- A caller can choose another place with `within`. A build script needs that when it renames the finished folder into place, because renaming only works on the same drive.
+- A folder's name is its label, a fixed marker, its creation time and a random part, in that order. The label is the nearest `package.json` name unless the caller gives one.
 - Paths are returned in full, with links resolved.
 
 ### One folder per test
@@ -52,10 +53,11 @@ Give this package one set of temp-folder helpers for Node:
 
 ### Asking for a folder
 
-- `makeTempDir({ label })` returns the path of a new, empty folder.
-  - While `AXOLYNC_TEST_OUTPUT_DIR` names an existing folder, the new one is made inside it and disappears with it. This also covers programs that a test starts.
+- `makeTempDir({ label, within })` returns the path of a new, empty folder.
+  - Without `within`, while `AXOLYNC_TEST_OUTPUT_DIR` names an existing folder, the new one is made inside it and disappears with it. This also covers programs that a test starts.
   - Otherwise it is deleted when the process exits, including after an uncaught error.
-- `withTempDir(work, { label })` makes a folder, passes its path to `work`, and deletes it when `work` is done, also when it throws.
+  - A folder that the caller has moved away by then is gone from its old path, so there is nothing to delete, and that is not an error.
+- `withTempDir(work, { label, within })` makes a folder, passes its path to `work`, and deletes it when `work` is done, also when it throws.
   - It returns what `work` returns, and waits when that is a promise.
   - When both `work` and the deletion fail, the error from `work` is the one thrown.
 
@@ -63,15 +65,15 @@ Give this package one set of temp-folder helpers for Node:
 
 - Deletion retries for a short time, because Windows can keep a file locked for a moment after it is closed.
 - A link inside a folder is removed without touching what it points to.
-- **Leftovers of killed runs:** the first time a process makes a folder, the helper also deletes folders in its own parent folder that were created more than 24 hours ago, going by the time in their names.
-  - It only touches that parent folder, and only folders named the way it names them.
+- **Leftovers of killed runs:** the first time a process makes a folder in a place, the helper also deletes the leftovers there that were created more than 24 hours ago, going by the time in their names.
+  - It only deletes folders directly inside that place whose names have its marker.
   - A leftover it can't delete is skipped and tried again next time.
 - It installs no signal handlers, so it never changes how a program stops.
 
 ### Finding code that bypasses it
 
-- `findDirectTempUse(folders)` reads the JavaScript and TypeScript files in the given folders and returns the file, line and text of every direct call to `tmpdir` or `mkdtemp` (all its forms).
-- It ignores comments, `node_modules` and folders whose name starts with a dot.
+- `findDirectTempUse(paths)` reads the given files, and the JavaScript and TypeScript files in the given folders. It returns the file, line and text of every direct call to `tmpdir` or `mkdtemp` (all its forms).
+- It ignores comments. Inside a given folder it skips `node_modules` and folders whose name starts with a dot.
 - It reports only. It has no list of exceptions.
 
 ### The package
@@ -93,8 +95,9 @@ Give this package one set of temp-folder helpers for Node:
 - **`prepare`** can add folders and variables, and the variables are gone after the test.
 - **`assertIsolated()`** passes with the helper loaded and fails without it.
 - **`makeTempDir()`** folders are gone after the test that made them, after a normal exit and after an uncaught error. One made by a program that a test started is gone after that test.
+- **`within`** puts the folder in the given place for both functions. Renaming the folder away first causes no error.
 - **`withTempDir()`** deletes its folder after success, after a throw and after a rejected promise, and passes on the result or the error of `work`.
-- **A killed run's folder** is deleted by a later run once it is more than 24 hours old. A newer one, and anything else in the operating system's temp folder, is left alone.
+- **A killed run's folder** is deleted by a later run in the same place once it is more than 24 hours old. A newer one, and anything without the marker in its name, is left alone.
 - **A link** inside a folder is removed while its target stays, on all three systems.
 - **`findDirectTempUse()`** reports the calls with their file and line, and nothing from comments.
 - **Installing from GitHub:** on npm 10, 11 and 12, a clean project with no GitHub login and the `allow-git` line installs the tag. There, `temp`, `isolate` and `check` load with both `import` and `require`, and the three runner entries load inside their runners.
