@@ -30,9 +30,8 @@ Give this package one set of temp-folder helpers for Node:
 | --- | --- |
 | `axolync-dev-tools/temp` | `makeTempDir()` and `withTempDir()`, for tests and build scripts |
 | `axolync-dev-tools/isolate/node-test` | a folder per test for `node --test`, loaded with `--import` |
-| `axolync-dev-tools/isolate/vitest` | the same for Vitest, listed in `setupFiles` |
 | `axolync-dev-tools/isolate/jest` | the same for Jest, listed in `setupFilesAfterEnv` |
-| `axolync-dev-tools/isolate` | `isolateEachTest()`, for a project that needs its own setup, and `assertIsolated()` |
+| `axolync-dev-tools/isolate` | `isolateEachTest()`, for Vitest and for a project that needs its own setup, and `assertIsolated()` |
 | `axolync-dev-tools/check` | `findDirectTempUse()`, which finds code that bypasses the helpers |
 
 ### Where folders go
@@ -40,7 +39,7 @@ Give this package one set of temp-folder helpers for Node:
 - Unless the caller chooses a place, every folder is made inside one parent folder, `axolync-dev-tools`, in the operating system's temp folder.
 - A caller can choose another place with `within`. A build script needs that when it renames the finished folder into place, because renaming only works on the same drive.
 - A folder's name is its label, a fixed marker, its creation time and a random part, in that order. The label is the nearest `package.json` name unless the caller gives one.
-- Paths are returned in full, with links resolved.
+- Paths are absolute. In the operating system's temp folder, links and short Windows names are resolved.
 
 ### One folder per test
 
@@ -49,7 +48,9 @@ Give this package one set of temp-folder helpers for Node:
 - If the folder can't be deleted, the test fails and the error names the folder.
 - `isolateEachTest({ beforeEach, afterEach }, { prepare })` does the same with the hooks it is given.
   - `prepare(folder)` may create things in the folder, and may return more environment variables to set for that test. They are put back afterwards too.
-  - The three ready-made entries call it with their runner's own hooks and no options.
+  - The two ready-made entries call it with their runner's own hooks and no options.
+  - Vitest has no ready-made entry. A linked package can't load the project's own Vitest, so a Vitest project passes its hooks in, from its own setup file.
+  - It also takes the runner's hook for the end of a test file, and then deletes the folders made outside any test. Jest needs that, because it never passes on the end of the process.
 - `assertIsolated()` fails with a clear message when the running test has no folder of its own. A project calls it from one test, to notice when its test command stops loading the helper.
 - **Known limit:** an environment variable belongs to the whole process. Tests that run at the same time inside one process would share it, so the README says not to combine the two.
 
@@ -74,14 +75,14 @@ Give this package one set of temp-folder helpers for Node:
 
 ### Finding code that bypasses it
 
-- `findDirectTempUse(paths)` reads the given files, and the JavaScript and TypeScript files in the given folders. It returns the file, line and text of every direct call to `tmpdir` or `mkdtemp` (all its forms).
-- It ignores comments. Inside a given folder it skips `node_modules` and folders whose name starts with a dot.
+- `findDirectTempUse(paths)` reads the given files, and the JavaScript and TypeScript files in the given folders. It returns the file, line and text of every direct call to `tmpdir` or `mkdtemp` (all its forms), and of imports that rename them.
+- It ignores comments and quoted text. Inside a given folder it skips `node_modules` and folders whose name starts with a dot.
 - It reports only. It has no list of exceptions.
 
 ### The package
 
 - **No runtime dependencies,** and Node 22 or newer.
-- **One implementation,** written as CommonJS, because Jest can't load ES modules with `require`. Both `import` and `require` reach it. Only the Vitest entry is an ES module, as Vitest requires.
+- **One implementation,** written as CommonJS, because Jest can't load ES modules with `require`. Both `import` and `require` reach it.
 - **TypeScript declarations** for every import above.
 - **There are no releases.** Every project runs what is on `master`, so a change must not break projects that already use an entry.
 - **This repo's own tests** run with `axolync-dev-tools/isolate/node-test`.
@@ -100,11 +101,11 @@ Give this package one set of temp-folder helpers for Node:
 - **`withTempDir()`** deletes its folder after success, after a throw and after a rejected promise, and passes on the result or the error of `work`.
 - **A killed run's folder** is deleted by a later run in the same place once it is more than 24 hours old. A newer one, and anything without the marker in its name, is left alone.
 - **A link** inside a folder is removed while its target stays, on all three systems.
-- **`findDirectTempUse()`** reports the calls with their file and line, and nothing from comments.
+- **`findDirectTempUse()`** reports the calls with their file and line, and nothing from comments or quoted text.
 - **Getting the package:** on npm 10, 11 and 12, with no GitHub login, a clean project with the two documented `package.json` lines installs it:
   - with a checkout beside it, the project uses that checkout;
   - without one, it gets a fresh clone of `master`;
-  - `temp`, `isolate` and `check` load with both `import` and `require`, and the three runner entries load inside their runners.
+  - `temp`, `isolate` and `check` load with both `import` and `require`, and the two runner entries load inside their runners.
 - **CI passes** on Windows, macOS and Linux.
 - **The README** shows the two `package.json` lines and how to use each entry. It names the limit on tests that run at the same time.
 
