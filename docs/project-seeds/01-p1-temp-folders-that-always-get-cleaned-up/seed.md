@@ -1,0 +1,106 @@
+# Seed 01 (P1): Temp folders that always get cleaned up
+
+Priority: P1
+Owner: axolync-dev-tools
+
+## Summary
+
+Tests and build scripts need temporary folders. When every project writes its own code for them, some folders are never deleted, and a killed run leaves its folders behind for good.
+
+Give this package one set of temp-folder helpers for Node:
+- every test gets its own folder, deleted when the test ends;
+- tests and build scripts can ask for more folders, and those are always deleted too;
+- folders left behind by killed runs are deleted later.
+
+## Product Context
+
+- **Why not only Node's own functions:** `fs.mkdtemp` makes a folder, but deleting it is left to each caller. Node 24's `fs.mkdtempDisposable` can delete it at the end of a block, but this package supports Node 22, and neither function helps after a killed run.
+- **Who uses it:** projects that run their tests with `node --test`, Vitest or Jest, and Node build scripts.
+- **How it is installed:** as a dev dependency, straight from this public GitHub repo, pinned to a version tag. No account or token is needed.
+  - npm 12 blocks GitHub dependencies unless the project's `.npmrc` has an `allow-git` line.
+  - Tested on 2026-12-19: `allow-git=all` works on npm 10, 11 and 12. The stricter `allow-git=root` works too, except on npm 11.10.0.
+
+## Technical Constraints
+
+### What the package offers
+
+| Import | What it is for |
+| --- | --- |
+| `axolync-dev-tools/temp` | `makeTempDir()` and `withTempDir()`, for tests and build scripts |
+| `axolync-dev-tools/isolate/node-test` | a folder per test for `node --test`, loaded with `--import` |
+| `axolync-dev-tools/isolate/vitest` | the same for Vitest, listed in `setupFiles` |
+| `axolync-dev-tools/isolate/jest` | the same for Jest, listed in `setupFilesAfterEnv` |
+| `axolync-dev-tools/isolate` | `isolateEachTest()`, for a project that needs its own setup, and `assertIsolated()` |
+| `axolync-dev-tools/check` | `findDirectTempUse()`, which finds code that bypasses the helpers |
+
+### Where folders go
+
+- Every folder is made inside one parent folder, `axolync-dev-tools`, in the operating system's temp folder.
+- A folder's name is its label, its creation time and a random part. The label is the nearest `package.json` name unless the caller gives one.
+- Paths are returned in full, with links resolved.
+
+### One folder per test
+
+- Before each test, the helper makes an empty folder and puts its path in the environment variable `AXOLYNC_TEST_OUTPUT_DIR`.
+- After the test, pass or fail, it deletes the folder and puts the variable back to what it was. Nested tests therefore work: each gets its own folder, then the outer test gets its own back.
+- If the folder can't be deleted, the test fails and the error names the folder.
+- `isolateEachTest({ beforeEach, afterEach }, { prepare })` does the same with the hooks it is given.
+  - `prepare(folder)` may create things in the folder, and may return more environment variables to set for that test. They are put back afterwards too.
+  - The three ready-made entries call it with their runner's own hooks and no options.
+- `assertIsolated()` fails with a clear message when the running test has no folder of its own. A project calls it from one test, to notice when its test command stops loading the helper.
+- **Known limit:** an environment variable belongs to the whole process. Tests that run at the same time inside one process would share it, so the README says not to combine the two.
+
+### Asking for a folder
+
+- `makeTempDir({ label })` returns the path of a new, empty folder.
+  - While `AXOLYNC_TEST_OUTPUT_DIR` names an existing folder, the new one is made inside it and disappears with it. This also covers programs that a test starts.
+  - Otherwise it is deleted when the process exits, including after an uncaught error.
+- `withTempDir(work, { label })` makes a folder, passes its path to `work`, and deletes it when `work` is done, also when it throws.
+  - It returns what `work` returns, and waits when that is a promise.
+  - When both `work` and the deletion fail, the error from `work` is the one thrown.
+
+### Deleting
+
+- Deletion retries for a short time, because Windows can keep a file locked for a moment after it is closed.
+- A link inside a folder is removed without touching what it points to.
+- **Leftovers of killed runs:** the first time a process makes a folder, the helper also deletes folders in its own parent folder that were created more than 24 hours ago, going by the time in their names.
+  - It only touches that parent folder, and only folders named the way it names them.
+  - A leftover it can't delete is skipped and tried again next time.
+- It installs no signal handlers, so it never changes how a program stops.
+
+### Finding code that bypasses it
+
+- `findDirectTempUse(folders)` reads the JavaScript and TypeScript files in the given folders and returns the file, line and text of every direct call to `tmpdir` or `mkdtemp` (all its forms).
+- It ignores comments, `node_modules` and folders whose name starts with a dot.
+- It reports only. It has no list of exceptions.
+
+### The package
+
+- **No runtime dependencies,** and Node 22 or newer.
+- **One implementation,** written as CommonJS, because Jest can't load ES modules with `require`. Both `import` and `require` reach it. Only the Vitest entry is an ES module, as Vitest requires.
+- **TypeScript declarations** for every import above.
+- **Only `src/`, the README and `package.json` are installed** in a project that uses the package.
+- **This repo's own tests** run with `axolync-dev-tools/isolate/node-test`.
+- **CI runs the tests on Windows, macOS and Linux,** because deleting files differs between them.
+- **The release is the git tag `v0.1.0`,** with the same version in `package.json`.
+
+## Acceptance Criteria
+
+- **A folder per test,** proven with `node --test`, Vitest and Jest:
+  - each test sees its own empty folder in `AXOLYNC_TEST_OUTPUT_DIR`;
+  - it is gone afterwards, for passing and failing tests and for nested ones;
+  - the variable has its old value back.
+- **`prepare`** can add folders and variables, and the variables are gone after the test.
+- **`assertIsolated()`** passes with the helper loaded and fails without it.
+- **`makeTempDir()`** folders are gone after the test that made them, after a normal exit and after an uncaught error. One made by a program that a test started is gone after that test.
+- **`withTempDir()`** deletes its folder after success, after a throw and after a rejected promise, and passes on the result or the error of `work`.
+- **A killed run's folder** is deleted by a later run once it is more than 24 hours old. A newer one, and anything else in the operating system's temp folder, is left alone.
+- **A link** inside a folder is removed while its target stays, on all three systems.
+- **`findDirectTempUse()`** reports the calls with their file and line, and nothing from comments.
+- **Installing from GitHub:** on npm 10, 11 and 12, a clean project with no GitHub login and the `allow-git` line installs the tag. It can then import every entry above, and require every one except Vitest's.
+- **CI passes** on Windows, macOS and Linux.
+- **The README** shows how to install the package, the `allow-git` line included, and how to use each entry. It names the limit on tests that run at the same time.
+
+## Open Questions
+
+None.
