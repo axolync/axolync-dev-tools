@@ -41,9 +41,10 @@ function toLabel(label) {
   return clean || 'temp';
 }
 
+/** Where folders go by default. It stays the same when a test points the system temp folder elsewhere. */
 function defaultPlace() {
   // The native call also expands short Windows names such as RUNNER~1.
-  return path.join(fs.realpathSync.native(os.tmpdir()), 'axolync-dev-tools');
+  return (shared.defaultPlace ??= path.join(fs.realpathSync.native(os.tmpdir()), 'axolync-dev-tools'));
 }
 
 function deleteFolder(folder) {

@@ -61,6 +61,14 @@ test('during a test, a folder goes inside the folder of that test', () => {
   assert.deepEqual(left(), []);
 });
 
+test('the place stays the same when the system temp folder changes during the run', () => {
+  const elsewhere = join(work, 'elsewhere');
+  mkdirSync(elsewhere);
+  const run = runNode(`${useTemp} const first = makeTempDir(); process.env.TEMP = process.env.TMP = process.env.TMPDIR = ${JSON.stringify(elsewhere)}; console.log(first + '\\n' + makeTempDir());`, { systemTemp });
+  assert.deepEqual(run.stdout.split('\n').map(dirname), [place, place]);
+  assert.deepEqual(left(), []);
+});
+
 test('a variable that names a missing folder is ignored', () => {
   const run = runNode(`${useTemp} console.log(makeTempDir());`, { systemTemp, env: { AXOLYNC_TEST_OUTPUT_DIR: join(work, 'missing') } });
   assert.equal(dirname(run.stdout), place);

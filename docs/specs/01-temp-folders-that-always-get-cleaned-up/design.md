@@ -22,7 +22,7 @@
   - The time is in seconds, in base 36, which keeps paths short on Windows.
   - `fs.mkdtempSync` adds the six random characters.
 - **The marker** is `.tmp-<time>-<random>` at the end of a name. The sweep only looks at folders with it.
-- **The default place** is `axolync-dev-tools` inside `os.tmpdir()`, passed through `fs.realpathSync.native`. That resolves links and short Windows names.
+- **The default place** is `axolync-dev-tools` inside `os.tmpdir()`, passed through `fs.realpathSync.native`. That resolves links and short Windows names. A process looks it up once, so a test that points `TEMP` elsewhere doesn't move it.
 - **`within`** becomes an absolute path and is created when missing. Links in it are left alone, so a caller can compare paths with its own.
 
 ## Deleting

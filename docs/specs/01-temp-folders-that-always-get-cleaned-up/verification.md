@@ -4,7 +4,7 @@ Run on 2026-12-19.
 
 | Check | Result |
 | --- | --- |
-| `npm test` on Windows, Node 22.24 and 24 | 36 of 36 pass |
+| `npm test` on Windows, Node 22.24 and 24 | 37 of 37 pass |
 | CI on Windows, macOS and Linux | passes ([pull request 1](https://github.com/axolync/axolync-dev-tools/pull/1)) |
 | `npm run test:install`, on npm 10.9.11, 11.10.0, 11.21.3 and 12.2.3, with no GitHub login | passes; also in CI on Linux |
 
