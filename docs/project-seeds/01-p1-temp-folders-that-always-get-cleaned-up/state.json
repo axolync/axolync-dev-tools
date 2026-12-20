@@ -4,7 +4,7 @@
   "priority": "P1",
   "title": "Temp folders that always get cleaned up",
   "summary": "One set of Node temp-folder helpers: a fresh folder per test for node --test, Vitest and Jest, extra folders for tests and build scripts, and cleanup that also covers failed and killed runs.",
-  "state": "remaining",
+  "state": "completed",
   "addedAt": "2026-12-19",
   "affectedRepos": [
     "axolync-dev-tools"

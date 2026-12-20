@@ -5,6 +5,29 @@
   "description": "Shared helpers for testing, CI and building Axolync projects",
   "license": "UNLICENSED",
   "type": "module",
+  "exports": {
+    "./temp": {
+      "types": "./src/temp.d.cts",
+      "default": "./src/temp.cjs"
+    },
+    "./isolate": {
+      "types": "./src/isolate.d.cts",
+      "default": "./src/isolate.cjs"
+    },
+    "./isolate/node-test": {
+      "types": "./src/isolate/node-test.d.cts",
+      "default": "./src/isolate/node-test.cjs"
+    },
+    "./isolate/jest": {
+      "types": "./src/isolate/jest.d.cts",
+      "default": "./src/isolate/jest.cjs"
+    },
+    "./check": {
+      "types": "./src/check.d.cts",
+      "default": "./src/check.cjs"
+    },
+    "./package.json": "./package.json"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/axolync/axolync-dev-tools.git"
@@ -13,7 +36,14 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test",
-    "test:github-safe": "node --test"
+    "test": "node --test --import axolync-dev-tools/isolate/node-test",
+    "test:github-safe": "node --test --import axolync-dev-tools/isolate/node-test",
+    "test:install": "node tests/install/run.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "jest": "^30.5.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }
